@@ -1,51 +1,72 @@
 import { StyleSheet } from 'react-native';
+import colors from '../theme/colors';
 
 export default StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 24,
+    backgroundColor: colors.bgMuted,
+    paddingHorizontal: 20,
     justifyContent: 'center',
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 20,
+    paddingVertical: 28,
+    // iOS shadow
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    // Android shadow
+    elevation: 6,
   },
   brand: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#208AEF',
+    color: colors.primary,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: '#666666',
-    marginBottom: 28,
+    color: colors.textMuted,
+    marginBottom: 24,
   },
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#111111',
+    color: colors.text,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#D0D5DD',
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: colors.radius,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: '#111111',
+    color: colors.text,
     marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgMuted,
   },
   button: {
-    backgroundColor: '#208AEF',
-    borderRadius: 8,
+    backgroundColor: colors.primary,
+    borderRadius: colors.radius,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 8,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.primaryText,
     fontSize: 16,
     fontWeight: '600',
+  },
+  error: {
+    color: colors.error,
+    fontSize: 14,
+    marginBottom: 8,
   },
   switchRow: {
     flexDirection: 'row',
@@ -54,11 +75,11 @@ export default StyleSheet.create({
   },
   switchText: {
     fontSize: 14,
-    color: '#666666',
+    color: colors.textMuted,
   },
   switchLink: {
     fontSize: 14,
-    color: '#208AEF',
+    color: colors.primary,
     fontWeight: '600',
   },
 });

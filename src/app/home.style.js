@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
+import colors from '../theme/colors';
 
 export default StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -11,11 +12,11 @@ export default StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#111111',
+    color: colors.text,
   },
   subtitle: {
     marginTop: 8,
     fontSize: 16,
-    color: '#666666',
+    color: colors.textMuted,
   },
 });

@@ -8,9 +8,11 @@
     "scheme": "buyerapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.shopzo.buyer"
     },
     "android": {
+      "package": "com.shopzo.buyer",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,7 +35,14 @@
           "imageWidth": 76,
           "resizeMode": "contain"
         }
-      ]
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.687943224948-og7fd26lam5ehbqr43b2bj99rg7mn6af"
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
