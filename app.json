@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "buyer-app",
-    "slug": "buyer-app",
+    "name": "Shopzo",
+    "slug": "shopzo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

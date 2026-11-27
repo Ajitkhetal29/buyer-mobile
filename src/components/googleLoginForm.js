@@ -82,17 +82,17 @@ export default function GoogleLoginForm({ onError }) {
 
 const styles = StyleSheet.create({
   button: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: colors.radius,
     paddingVertical: 14,
     alignItems: 'center',
-    marginTop: 16,
-    backgroundColor: colors.surface,
+    marginTop: 12,
+    backgroundColor: colors.bgMuted,
   },
   text: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
 });
