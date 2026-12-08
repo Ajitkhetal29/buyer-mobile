@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -9,12 +9,12 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import styles from './auth.style';
+import createAuthStyles from './auth.style';
 import GoogleLoginForm from '../components/googleLoginForm';
 import { login, register } from '../api/auth';
-import colors from '../theme/colors';
+import { useThemeStore } from '../state/theme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -47,7 +47,10 @@ function mapServerError(message, isSignUp) {
 }
 
 export default function Auth() {
-  const [isSignUp, setIsSignUp] = useState(false);
+  const { mode } = useLocalSearchParams();
+  const colors = useThemeStore((s) => s.colors);
+  const styles = useMemo(() => createAuthStyles(colors), [colors]);
+  const [isSignUp, setIsSignUp] = useState(mode === 'signup');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -152,16 +155,15 @@ export default function Auth() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
+        <View style={styles.content}>
           <Text style={styles.brand}>Shopzo</Text>
-          <Text style={styles.title}>{isSignUp ? 'Create account' : 'Welcome back'}</Text>
+          <Text style={styles.title}>{isSignUp ? 'Create account' : 'Sign in'}</Text>
           <Text style={styles.subtitle}>
-            {isSignUp ? 'Join Shopzo to start shopping' : 'Sign in to continue shopping'}
+            {isSignUp ? 'Join Shopzo to start shopping' : 'Welcome back. Sign in to continue.'}
           </Text>
 
           {isSignUp && (
             <View style={styles.field}>
-              <Text style={styles.label}>Name</Text>
               <TextInput
                 style={[styles.input, errors.name && styles.inputError]}
                 value={name}
@@ -169,7 +171,7 @@ export default function Auth() {
                   setName(v);
                   clearField('name');
                 }}
-                placeholder="Your name"
+                placeholder="Full name"
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="words"
                 returnKeyType="next"
@@ -179,7 +181,6 @@ export default function Auth() {
           )}
 
           <View style={styles.field}>
-            <Text style={styles.label}>Email</Text>
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
               value={email}
@@ -187,7 +188,7 @@ export default function Auth() {
                 setEmail(v);
                 clearField('email');
               }}
-              placeholder="you@email.com"
+              placeholder="Email address"
               placeholderTextColor={colors.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -209,7 +210,6 @@ export default function Auth() {
           </View>
 
           <View style={styles.field}>
-            <Text style={styles.label}>Password</Text>
             <View style={[styles.inputWrap, errors.password && styles.inputError]}>
               <TextInput
                 style={styles.inputWithToggle}
@@ -219,7 +219,7 @@ export default function Auth() {
                   clearField('password');
                   if (errors.confirm) clearField('confirm');
                 }}
-                placeholder={isSignUp ? 'At least 4 characters' : 'Enter password'}
+                placeholder="Password"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry={!showPassword}
                 returnKeyType={isSignUp ? 'next' : 'done'}
@@ -243,7 +243,6 @@ export default function Auth() {
 
           {isSignUp && (
             <View style={styles.field}>
-              <Text style={styles.label}>Confirm password</Text>
               <View style={[styles.inputWrap, errors.confirm && styles.inputError]}>
                 <TextInput
                   style={styles.inputWithToggle}
@@ -252,7 +251,7 @@ export default function Auth() {
                     setConfirm(v);
                     clearField('confirm');
                   }}
-                  placeholder="Re-enter password"
+                  placeholder="Confirm password"
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!showConfirm}
                   returnKeyType="done"
@@ -287,10 +286,10 @@ export default function Auth() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color={colors.primaryText} />
+              <ActivityIndicator color={loading ? colors.textMuted : colors.primaryText} />
             ) : (
-              <Text style={styles.buttonText}>
-                {isSignUp ? 'Create account' : 'Sign in'}
+              <Text style={[styles.buttonText, loading && styles.buttonTextDisabled]}>
+                {isSignUp ? 'Join us' : 'Sign in'}
               </Text>
             )}
           </Pressable>
@@ -317,7 +316,7 @@ export default function Auth() {
             </Text>
             <Pressable onPress={switchMode} hitSlop={8}>
               <Text style={styles.switchLink}>
-                {isSignUp ? 'Sign in' : 'Sign up'}
+                {isSignUp ? 'Sign in' : 'Register'}
               </Text>
             </Pressable>
           </View>

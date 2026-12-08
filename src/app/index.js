@@ -16,7 +16,7 @@ export default function Splash() {
 
       const token = useAuthStore.getState().token;
       if (!token) {
-        if (!cancelled) router.replace('/auth');
+        if (!cancelled) router.replace('/welcome');
         return;
       }
 
@@ -27,7 +27,7 @@ export default function Splash() {
         router.replace('/home');
       } else {
         await useAuthStore.getState().logout();
-        router.replace('/auth');
+        router.replace('/welcome');
       }
     };
 

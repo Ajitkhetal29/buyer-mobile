@@ -82,7 +82,7 @@ export const logout = async () => {
     });
     const data = await response.json();
     await useAuthStore.getState().logout();
-    router.replace('/auth');
+    router.replace('/welcome');
     return data;
   } catch (error) {
     await useAuthStore.getState().logout();

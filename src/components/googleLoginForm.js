@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, ActivityIndicator, Platform, StyleSheet } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { loginWithGoogle } from '../api/auth';
 import { GOOGLE_WEB_CLIENT_ID, GOOGLE_IOS_CLIENT_ID } from '../constants/constant';
-import colors from '../theme/colors';
+import { useThemeStore } from '../state/theme';
+import { fonts } from '../theme/typography';
 
 // Expo Go has no native Google Sign-In module
 const isExpoGo =
@@ -13,6 +14,8 @@ const isExpoGo =
 
 export default function GoogleLoginForm({ onError }) {
   const [loading, setLoading] = useState(false);
+  const colors = useThemeStore((s) => s.colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const onPress = async () => {
     if (isExpoGo) {
@@ -80,19 +83,23 @@ export default function GoogleLoginForm({ onError }) {
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: colors.radius,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 12,
-    backgroundColor: colors.bgMuted,
-  },
-  text: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors) {
+  return StyleSheet.create({
+    button: {
+      borderWidth: 1,
+      borderColor: colors.borderMuted,
+      borderRadius: 2,
+      paddingVertical: 17,
+      alignItems: 'center',
+      marginTop: 12,
+      backgroundColor: colors.surface,
+    },
+    text: {
+      fontFamily: fonts.bold,
+      color: colors.text,
+      fontSize: 13,
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+    },
+  });
+}

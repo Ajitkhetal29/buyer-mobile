@@ -7,9 +7,9 @@ export const FOOTER_TABS = [
 ];
 
 export const DRAWER_LINKS = [
-  { label: 'Home', href: '/home' },
-  { label: 'Shop', href: '/shop' },
-  { label: 'Cart', href: '/cart' },
-  { label: 'Orders', href: '/orders' },
-  { label: 'Profile', href: '/profile' },
+  { label: 'Home', href: '/home', icon: 'home-outline' },
+  { label: 'Shop', href: '/shop', icon: 'storefront-outline' },
+  { label: 'Cart', href: '/cart', icon: 'cart-outline' },
+  { label: 'Orders', href: '/orders', icon: 'receipt-outline' },
+  { label: 'Profile', href: '/profile', icon: 'person-outline' },
 ];

@@ -7,4 +7,8 @@ export const API_ENDPOINTS = {
   GOOGLE: `${API_URL}/auth/buyer/google`,
   LOGOUT: `${API_URL}/auth/buyer/logout`,
   ME: `${API_URL}/buyer/me`,
+
+  // product 
+
+  
 };

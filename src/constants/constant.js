@@ -1,4 +1,4 @@
-export const API_URL = 'http://192.168.0.83:8000/api';
+export const API_URL = 'http://192.168.0.4:8000/api';
 
 export const GOOGLE_WEB_CLIENT_ID =
   '687943224948-ciq04kvhe8gv6930qm1oa0ituiga65tg.apps.googleusercontent.com';
