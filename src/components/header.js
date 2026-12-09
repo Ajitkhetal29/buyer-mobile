@@ -33,6 +33,7 @@ function createStyles(colors) {
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 16,
+      marginTopTop: 20,
       paddingBottom: 14,
       backgroundColor: colors.bg,
     },

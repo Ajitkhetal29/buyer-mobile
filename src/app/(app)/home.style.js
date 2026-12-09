@@ -5,6 +5,9 @@ export default function createHomeStyles(colors) {
     container: {
       flex: 1,
       backgroundColor: colors.bg,
+    },
+    body: {
+      flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
       padding: 24,
