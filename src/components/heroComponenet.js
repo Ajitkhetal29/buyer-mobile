@@ -1,11 +1,7 @@
-import { View, useWindowDimensions } from 'react-native';
-import {
-  Host,
-  HorizontalUncontainedCarousel,
-  Box,
-  Image,
-} from '@expo/ui/jetpack-compose';
-import { size, background } from '@expo/ui/jetpack-compose/modifiers';
+
+import React, { useEffect, useRef } from 'react';
+import { View, Image, FlatList, useWindowDimensions } from 'react-native';
+
 import { useThemeStore } from '../state/theme';
 
 const banners = [
@@ -31,34 +27,111 @@ export default function HeroComponent() {
   const imageHeight = Math.round(imageWidth * 0.56);
   const itemHeight = imageHeight + inset * 2;
 
+  const listRef = useRef(null);
+
+  const currentIndex = useRef(0);
+  const direction = useRef(1);
+
+  // Autoplay with reverse direction at both ends
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const lastIndex = banners.length - 1;
+
+      let nextIndex =
+        currentIndex.current + direction.current;
+
+      if (nextIndex >= lastIndex) {
+        nextIndex = lastIndex;
+        direction.current = -1;
+      } else if (nextIndex <= 0) {
+        nextIndex = 0;
+        direction.current = 1;
+      }
+
+      currentIndex.current = nextIndex;
+
+      listRef.current?.scrollToOffset({
+        offset: nextIndex * itemWidth,
+        animated: true,
+      });
+    }, 4500);
+
+    return () => clearInterval(interval);
+  }, [itemWidth]);
+
+  // Keep current position correct when user swipes manually
+  const handleScrollEnd = (event) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+
+    const index = Math.max(
+      0,
+      Math.min(
+        banners.length - 1,
+        Math.round(offsetX / itemWidth)
+      )
+    );
+
+    currentIndex.current = index;
+
+    if (index === banners.length - 1) {
+      direction.current = -1;
+    } else if (index === 0) {
+      direction.current = 1;
+    }
+  };
+
+  // Maintain position on orientation / width changes
+  useEffect(() => {
+    listRef.current?.scrollToOffset({
+      offset: currentIndex.current * itemWidth,
+      animated: false,
+    });
+  }, [itemWidth]);
+
   return (
-    <View style={{ backgroundColor: colors.bg }}>
-      <Host
-        matchContents={{ vertical: true }}
-        style={{ width: '100%', height: itemHeight, backgroundColor: colors.bg }}
-      >
-        <HorizontalUncontainedCarousel
-          itemWidth={itemWidth}
-          itemSpacing={0}
-          flingBehavior="singleAdvance"
-          contentPadding={{ start: 0, top: 0, end: 0, bottom: 0 }}
-        >
-          {banners.map((banner) => (
-            <Box
-              key={banner.id}
-              contentAlignment="center"
-              modifiers={[size(itemWidth, itemHeight), background(colors.bg)]}
-            >
-              <Image
-                source={banner.image}
-                contentScale="crop"
-                contentDescription={banner.label}
-                modifiers={[size(imageWidth, imageHeight)]}
-              />
-            </Box>
-          ))}
-        </HorizontalUncontainedCarousel>
-      </Host>
+    <View
+      style={{
+        backgroundColor: colors.bg,
+        height: itemHeight,
+      }}
+    >
+      <FlatList
+        ref={listRef}
+        data={banners}
+        horizontal
+        pagingEnabled
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(item) => item.id}
+        initialNumToRender={banners.length}
+        getItemLayout={(_, index) => ({
+          length: itemWidth,
+          offset: itemWidth * index,
+          index,
+        })}
+        onMomentumScrollEnd={handleScrollEnd}
+        renderItem={({ item }) => (
+          <View
+            style={{
+              width: itemWidth,
+              height: itemHeight,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.bg,
+            }}
+          >
+            <Image
+              source={item.image}
+              resizeMode="cover"
+              accessibilityLabel={item.label}
+              style={{
+                width: imageWidth,
+                height: imageHeight,
+              }}
+            />
+          </View>
+        )}
+      />
     </View>
   );
 }
