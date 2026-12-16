@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import getFeatureProducts from '../api/product';
-import FeatureProductCard from './FeatureProductCard';
+import ProductCard from './productCard';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 
@@ -37,7 +37,7 @@ export default function FeatureSection() {
     <View style={styles.section}>
       <View style={styles.header}>
         <Text style={styles.title}>Featured</Text>
-        <Pressable hitSlop={8} onPress={() => router.push('/shop')}>
+        <Pressable hitSlop={8} onPress={() => router.push({ pathname: '/products', params: { source: 'featured' } })}>
           <Text style={styles.seeAll}>See all</Text>
         </Pressable>
       </View>
@@ -59,7 +59,7 @@ export default function FeatureSection() {
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.gap} />}
           renderItem={({ item }) => (
-            <FeatureProductCard productDetail={item} width={cardWidth} />
+            <ProductCard product={item} width={cardWidth} />
           )}
         />
       )}

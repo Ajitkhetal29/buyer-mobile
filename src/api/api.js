@@ -10,9 +10,11 @@ export const API_ENDPOINTS = {
 
   // product 
   GET_FEATURED_PRODUCTS: `${API_URL}/product/featured`,
+  GET_PRODUCTS: `${API_URL}/product/list`,
 
   // category
   GET_CATEGORY: `${API_URL}/category/list`,
+  GET_SUBCATEGORY: `${API_URL}/subcategory/list`,
 
   
 };

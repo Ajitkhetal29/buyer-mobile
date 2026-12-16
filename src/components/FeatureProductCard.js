@@ -37,6 +37,7 @@ export default function FeatureProductCard({ productDetail, width = 168 }) {
   const styles = useMemo(() => createStyles(colors, width), [colors, width]);
   const [saved, setSaved] = useState(false);
 
+
   const price = formatPrice(productDetail.price);
   const rating = Number(productDetail.rating) || 0;
   const reviewCount = Number(productDetail.reviewCount) || 0;
@@ -57,6 +58,7 @@ export default function FeatureProductCard({ productDetail, width = 168 }) {
             <Text style={styles.badgeText}>{productDetail.badge}</Text>
           </View>
         )}
+        
 
         <Pressable
           style={styles.heart}
