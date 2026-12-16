@@ -6,7 +6,7 @@ import ProductCard from './productCard';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 
-export default function FeatureSection() {
+export default function FeatureSection({ refreshKey, onRefreshComplete }) {
   const colors = useThemeStore((s) => s.colors);
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { width } = useWindowDimensions();
@@ -26,12 +26,13 @@ export default function FeatureSection() {
       })
       .finally(() => {
         if (active) setLoading(false);
+        if (active && refreshKey > 0) onRefreshComplete?.();
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey, onRefreshComplete]);
 
   return (
     <View style={styles.section}>

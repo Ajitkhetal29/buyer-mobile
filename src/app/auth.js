@@ -137,6 +137,7 @@ export default function Auth() {
         return;
       }
 
+      console.log('login/register success going to home page ');
       router.replace('/home');
     } catch (err) {
       setErrors(mapServerError(err?.message || '', isSignUp));

@@ -25,9 +25,13 @@ export default function Splash() {
 
       if (data.success && data.user) {
         router.replace('/home');
-      } else {
+      } else if (data.status === 401 || data.status === 403) {
         await useAuthStore.getState().logout();
         router.replace('/welcome');
+      } else {
+        // Keep a saved session if validation failed due to network/server trouble.
+        console.warn('Session validation unavailable:', data.message || data.status);
+        router.replace('/home');
       }
     };
 

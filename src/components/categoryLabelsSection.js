@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 
 
-export default function CategoryLabelsSection() {
+export default function CategoryLabelsSection({ refreshKey, onRefreshComplete }) {
   const colors = useThemeStore((s) => s.colors);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -111,12 +111,13 @@ export default function CategoryLabelsSection() {
       })
       .finally(() => {
         if (active) setLoading(false);
+        if (active && refreshKey > 0) onRefreshComplete?.();
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey, onRefreshComplete]);
 
   return (
     <View style={styles.section}>

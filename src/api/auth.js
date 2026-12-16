@@ -2,13 +2,16 @@ import { API_ENDPOINTS } from './api';
 import { useAuthStore } from '../state/auth';
 
 export const login = async (email, password) => {
+
   try {
+    console.log("login called")
     const response = await fetch(API_ENDPOINTS.LOGIN, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
     const data = await response.json();
+    console.log('login resposne', data.token , data.user)
     if (data.token) {
       await useAuthStore.getState().setSession(data.token, data.user ?? null);
     }
@@ -64,9 +67,9 @@ export const getMe = async () => {
     if (data.success && data.user) {
       useAuthStore.setState({ user: data.user });
     }
-    return data;
+    return { ...data, status: response.status };
   } catch (error) {
-    return { success: false, message: error.message };
+    return { success: false, message: error.message, networkError: true };
   }
 };
 

@@ -6,7 +6,7 @@ export const API_ENDPOINTS = {
   REGISTER: `${API_URL}/auth/buyer/register`,
   GOOGLE: `${API_URL}/auth/buyer/google`,
   LOGOUT: `${API_URL}/auth/buyer/logout`,
-  ME: `${API_URL}/buyer/me`,
+  ME: `${API_URL}/me`,
 
   // product 
   GET_FEATURED_PRODUCTS: `${API_URL}/product/featured`,
