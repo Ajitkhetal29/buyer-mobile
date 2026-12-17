@@ -7,7 +7,7 @@ import ProductCard from '../../components/productCard';
 import ScreenHeading from '../../components/screenHeading';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
-
+import { router } from 'expo-router';
 const GAP = 14;
 
 function one(value) {
@@ -32,6 +32,13 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const handleProductPress = (productId) => {
+    router.push({
+      pathname: '/productDetails',
+      params: { productId },
+    });
+  };
 
   
   useEffect(() => {
@@ -129,7 +136,7 @@ export default function Products() {
             <Text style={styles.empty}>No matching products found</Text>
           </View>
         )}
-        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
+        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} onPress={() => handleProductPress(item._id)} />}
       />
     </View>
   );

@@ -14,7 +14,7 @@ const asCard = (product) => {
     };
 };
 
-const getFeatureProducts = async (limit = 10) => {
+export const getFeatureProducts = async (limit = 10) => {
     try {
 
         const response = await fetch(`${API_ENDPOINTS.GET_FEATURED_PRODUCTS}?limit=${limit}`, {
@@ -58,4 +58,28 @@ export const getProducts = async ({ categoryId, subcategoryId, limit = 20 } = {}
     }
 };
 
-export default getFeatureProducts;
+
+
+export const getProductDetails = async ({ productId }) => {
+
+    try {
+
+        const response = await fetch(`${API_ENDPOINTS.GET_PRODUCT_BY_ID.replace(':id', productId)}`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+        if (!data.success) {
+            return { success: false, message: data.message };
+        }
+        return { success: true, product: data.productWithViewUrls };
+
+
+    } catch (error) {
+        console.error('Get product details error:', error);
+        return { success: false, message: 'Internal server error' };
+
+    }
+
+}

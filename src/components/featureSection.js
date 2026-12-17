@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import getFeatureProducts from '../api/product';
+import  getFeatureProducts  from '@/api/product';
 import ProductCard from './productCard';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
