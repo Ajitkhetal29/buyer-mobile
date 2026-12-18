@@ -73,7 +73,7 @@ export const getProductDetails = async ({ productId }) => {
         if (!data.success) {
             return { success: false, message: data.message };
         }
-        return { success: true, product: data.productWithViewUrls };
+        return { success: true, product: data.product };
 
 
     } catch (error) {
@@ -83,3 +83,21 @@ export const getProductDetails = async ({ productId }) => {
     }
 
 }
+
+export const getProductVariants = async ({ productId }) => {
+    try {
+        const response = await fetch(`${API_ENDPOINTS.GET_PRODUCT_VARIANTS.replace(':productId', productId)}`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+        if (!data.success) {
+            return { success: false, message: data.message };
+        }
+        return { success: true, variants: data.variants || [] };
+    } catch (error) {
+        console.error('Get product variants error:', error);
+        return { success: false, message: 'Internal server error' };
+    }
+};

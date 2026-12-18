@@ -3,6 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
+import { router } from 'expo-router';
+
 
 function formatPrice(value) {
   if (value == null || Number.isNaN(Number(value))) return '';
@@ -37,8 +39,15 @@ export default function ProductCard({ product, width = 168 }) {
   const rating = Number(product.rating) || 0;
   const reviewCount = Number(product.reviewCount) || 0;
 
+  const handleProductPress = () => {
+    router.push({
+      pathname: '/productDetails',
+      params: { productId: product._id },
+    });
+  };
+
   return (
-    <View style={styles.card}>
+    <Pressable style={styles.card} onPress={handleProductPress}>
       <View style={styles.imageWrap}>
         {product.image ? (
           <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
@@ -69,7 +78,7 @@ export default function ProductCard({ product, width = 168 }) {
         <Stars rating={rating} color={colors.text} />
         <Text style={styles.reviewCount}>({reviewCount})</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

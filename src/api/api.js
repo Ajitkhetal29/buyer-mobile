@@ -12,6 +12,10 @@ export const API_ENDPOINTS = {
   GET_FEATURED_PRODUCTS: `${API_URL}/product/featured`,
   GET_PRODUCTS: `${API_URL}/product/list`,
   GET_PRODUCT_BY_ID: `${API_URL}/product/:id`,
+  GET_PRODUCT_VARIANTS: `${API_URL}/product/variants/product/:productId`,
+
+  // cart
+  ADD_TO_CART: `${API_URL}/cart/add`,
 
 
   // category

@@ -2,12 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { getSubcategories } from '../../api/category';
-import getFeatureProducts, { getProducts } from '../../api/product';
+import { getFeatureProducts, getProducts } from '../../api/product';
 import ProductCard from '../../components/productCard';
 import ScreenHeading from '../../components/screenHeading';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
-import { router } from 'expo-router';
 const GAP = 14;
 
 function one(value) {
@@ -33,14 +32,6 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const handleProductPress = (productId) => {
-    router.push({
-      pathname: '/productDetails',
-      params: { productId },
-    });
-  };
-
-  
   useEffect(() => {
     setSubcategoryId(initialSubcategoryId);
   }, [initialSubcategoryId]);
@@ -136,7 +127,7 @@ export default function Products() {
             <Text style={styles.empty}>No matching products found</Text>
           </View>
         )}
-        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} onPress={() => handleProductPress(item._id)} />}
+        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
       />
     </View>
   );
