@@ -33,6 +33,46 @@ function uniqueValues(items, key) {
     return [...new Set(items.map((item) => item?.[key]).filter(Boolean))];
 }
 
+const COLOR_MAP = {
+    red: '#E53935',
+    blue: '#1E88E5',
+    green: '#43A047',
+    yellow: '#FDD835',
+    black: '#111111',
+    white: '#FFFFFF',
+    grey: '#9E9E9E',
+    gray: '#9E9E9E',
+    orange: '#FB8C00',
+    pink: '#EC407A',
+    purple: '#8E24AA',
+    brown: '#6D4C41',
+    navy: '#0D1B2A',
+    navyblue: '#0D1B2A',
+    beige: '#D7C4A3',
+    maroon: '#800000',
+    gold: '#D4AF37',
+    silver: '#C0C0C0',
+    cream: '#FFFDD0',
+    offwhite: '#F5F5F0',
+};
+
+function resolveChipColor(name) {
+    const raw = String(name || '').trim();
+    if (!raw) return null;
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw)) return raw;
+    return COLOR_MAP[raw.toLowerCase().replace(/[\s_-]/g, '')] || raw;
+}
+
+function chipTextColor(bg) {
+    const value = String(bg || '').replace('#', '');
+    const hex = value.length === 3 ? value.split('').map((c) => c + c).join('') : value;
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return '#111111';
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#111111' : '#FFFFFF';
+}
+
 function Stars({ rating, color }) {
     const full = Math.floor(rating);
     const half = rating - full >= 0.5;
@@ -237,24 +277,6 @@ export default function ProductDetails() {
                         </View>
                     )}
 
-                    <Pressable
-                        style={[styles.iconBtn, styles.back, { top: insets.top + 10, backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
-                        onPress={() => router.back()}
-                        hitSlop={10}
-                        accessibilityLabel="Go back"
-                    >
-                        <Ionicons name="arrow-back" size={20} color={colors.text} />
-                    </Pressable>
-
-                    <Pressable
-                        style={[styles.iconBtn, styles.heart, { top: insets.top + 10, backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
-                        onPress={() => setSaved((current) => !current)}
-                        hitSlop={10}
-                        accessibilityLabel={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-                    >
-                        <Ionicons name={saved ? 'heart' : 'heart-outline'} size={20} color={saved ? colors.error : colors.text} />
-                    </Pressable>
-
                     {images.length > 1 && (
                         <View style={styles.dots}>
                             {images.map((item, index) => (
@@ -290,22 +312,27 @@ export default function ProductDetails() {
 
                     {!!price && <Text style={[styles.productPrice, { color: colors.text }]}>{price}</Text>}
 
-                    {!!colorOptions.length && (
+                    {colorOptions.length > 1 && (
                         <View style={styles.optionBlock}>
                             <Text style={[styles.optionLabel, { color: colors.text }]}>Color</Text>
                             <View style={styles.chipRow}>
                                 {colorOptions.map((color) => {
                                     const active = color === selectedColor;
+                                    const chipBg = resolveChipColor(color) || colors.surface;
                                     return (
                                         <Pressable
                                             key={color}
                                             onPress={() => onSelectColor(color)}
                                             style={[
                                                 styles.chip,
-                                                { borderColor: active ? colors.primary : colors.borderMuted, backgroundColor: active ? colors.primary : colors.surface },
+                                                {
+                                                    backgroundColor: chipBg,
+                                                    borderColor: active ? colors.text : colors.borderMuted,
+                                                    borderWidth: active ? 2 : 1,
+                                                },
                                             ]}
                                         >
-                                            <Text style={[styles.chipText, { color: active ? colors.primaryText : colors.text }]}>{color}</Text>
+                                            <Text style={[styles.chipText, { color: chipTextColor(chipBg) }]}>{color}</Text>
                                         </Pressable>
                                     );
                                 })}
@@ -346,6 +373,7 @@ export default function ProductDetails() {
 
                     {!!description && (
                         <View style={styles.descBlock}>
+                            <Text style={[styles.optionLabel, { color: colors.text }]}>Description</Text>
                             <Text
                                 style={[styles.productDescription, styles.descMeasure, { color: colors.textMuted }]}
                                 onTextLayout={(event) => {
@@ -387,6 +415,25 @@ export default function ProductDetails() {
                     </Pressable>
                 </View>
             </ScrollView>
+
+            <View style={[styles.topRow, { paddingTop: insets.top + 10 }]}>
+                <Pressable
+                    style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
+                    onPress={() => router.back()}
+                    hitSlop={10}
+                    accessibilityLabel="Go back"
+                >
+                    <Ionicons name="arrow-back" size={20} color={colors.text} />
+                </Pressable>
+                <Pressable
+                    style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
+                    onPress={() => setSaved((current) => !current)}
+                    hitSlop={10}
+                    accessibilityLabel={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+                >
+                    <Ionicons name={saved ? 'heart' : 'heart-outline'} size={20} color={saved ? colors.error : colors.text} />
+                </Pressable>
+            </View>
         </View>
     );
 }
@@ -398,7 +445,6 @@ const styles = StyleSheet.create({
     carousel: { width: '100%' },
     fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     iconBtn: {
-        position: 'absolute',
         width: 38,
         height: 38,
         borderRadius: 19,
@@ -406,8 +452,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    back: { left: 16 },
-    heart: { right: 16 },
+    topRow: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        paddingHorizontal: 16,
+        paddingBottom: 8,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
     backAlone: { marginLeft: 16, marginBottom: 16 },
     dots: {
         position: 'absolute',
