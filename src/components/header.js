@@ -4,12 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
+import { useRouter } from 'expo-router';
 
 export default function Header({ onMenu, onBell }) {
   const insets = useSafeAreaInsets();
   const colors = useThemeStore((s) => s.colors);
   const styles = useMemo(() => createStyles(colors), [colors]);
-
+  const router = useRouter();
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 10 }]}>
       <View style={styles.left}>
@@ -19,8 +20,8 @@ export default function Header({ onMenu, onBell }) {
         <Text style={styles.title}>Shopzo</Text>
       </View>
 
-      <Pressable onPress={onBell} hitSlop={12}>
-        <Ionicons name="notifications-outline" size={26} color={colors.text} />
+      <Pressable onPress={() => router.push('/wishlist')} hitSlop={12}>
+        <Ionicons name="heart-outline" size={26} color={colors.text} />
       </Pressable>
     </View>
   );

@@ -1,6 +1,30 @@
 import { API_ENDPOINTS } from './api';
 import { useAuthStore } from '../state/auth';
 
+const request = async (url, options = {}) => {
+    const token = useAuthStore.getState().token;
+    if (!token) return { success: false, unauthorized: true, message: 'Please sign in' };
+    try {
+        const response = await fetch(url, {
+            ...options,
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options.headers },
+        });
+        const data = await response.json();
+        return response.ok ? { success: true, cart: data.data } : { success: false, message: data.message || 'Cart request failed' };
+    } catch {
+        return { success: false, message: 'Could not connect to the server' };
+    }
+};
+
+export const getCart = async () => {
+    const result = await request(API_ENDPOINTS.GET_CART);
+    return result.success ? { ...result, items: result.cart?.items || [] } : result;
+};
+
+export const removeFromCart = ({ variantId }) => request(API_ENDPOINTS.REMOVE_FROM_CART, {
+    method: 'DELETE', body: JSON.stringify({ variantId }),
+});
+
 export const addToCart = async ({ variantId, quantity = 1 }) => {
     try {
         const token = useAuthStore.getState().token;

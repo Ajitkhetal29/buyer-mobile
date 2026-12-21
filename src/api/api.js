@@ -15,7 +15,15 @@ export const API_ENDPOINTS = {
   GET_PRODUCT_VARIANTS: `${API_URL}/product/variants/product/:productId`,
 
   // cart
+  GET_CART: `${API_URL}/cart`,
   ADD_TO_CART: `${API_URL}/cart/add`,
+  REMOVE_FROM_CART: `${API_URL}/cart/remove`,
+
+  // wishlist
+  GET_WISHLIST: `${API_URL}/wishlist`,
+  ADD_TO_WISHLIST: `${API_URL}/wishlist/add`,
+  REMOVE_FROM_WISHLIST: `${API_URL}/wishlist/remove`,
+  CHECK_PRODUCT_IN_WISHLIST: `${API_URL}/wishlist/check`,
 
 
   // category

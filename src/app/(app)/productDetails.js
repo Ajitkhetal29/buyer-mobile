@@ -19,6 +19,8 @@ import { getProductDetails, getProductVariants } from '@/api/product';
 import { addToCart } from '@/api/cart';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
+import { addToWishlist, checkProductInWishlist, removeFromWishlist } from '@/api/wishlist';
+
 
 function one(value) {
     return Array.isArray(value) ? value[0] : value || '';
@@ -106,8 +108,9 @@ export default function ProductDetails() {
     const [imageSizes, setImageSizes] = useState({});
     const [descExpanded, setDescExpanded] = useState(false);
     const [descOverflows, setDescOverflows] = useState(false);
-    const [saved, setSaved] = useState(false);
     const [adding, setAdding] = useState(false);
+    const [updatingWishlist, setUpdatingWishlist] = useState(false);
+    const [inWishlist, setInWishlist] = useState(false);
 
     useEffect(() => {
         if (!productId) {
@@ -120,17 +123,19 @@ export default function ProductDetails() {
         setImageSizes({});
         setDescExpanded(false);
         setDescOverflows(false);
-        setSaved(false);
+        setInWishlist(false);
 
         Promise.all([
             getProductDetails({ productId }),
             getProductVariants({ productId }),
+            checkProductInWishlist({ productId }),
         ])
-            .then(([productData, variantData]) => {
+            .then(([productData, variantData, wishlistData]) => {
                 const nextProduct = productData.success ? productData.product : null;
                 const nextVariants = variantData.success ? variantData.variants : [];
                 setProduct(nextProduct);
                 setVariants(nextVariants);
+                setInWishlist(!!wishlistData.available);
 
                 const first = nextVariants[0];
                 setSelectedColor(first?.color || '');
@@ -215,6 +220,26 @@ export default function ProductDetails() {
         }
 
         Alert.alert(result.success ? 'Added to cart' : 'Could not add', result.success ? 'Item added to your cart.' : result.message);
+    };
+
+    const onToggleWishlist = async () => {
+        if (!productId || updatingWishlist) return;
+
+        setUpdatingWishlist(true);
+        const result = inWishlist
+            ? await removeFromWishlist({ productId })
+            : await addToWishlist({ productId });
+        setUpdatingWishlist(false);
+
+        if (result.unauthorized) {
+            router.push('/auth');
+            return;
+        }
+        if (!result.success) {
+            Alert.alert('Wishlist', result.message || 'Could not update wishlist');
+            return;
+        }
+        setInWishlist(!inWishlist);
     };
 
     if (loading) {
@@ -427,11 +452,11 @@ export default function ProductDetails() {
                 </Pressable>
                 <Pressable
                     style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
-                    onPress={() => setSaved((current) => !current)}
+                    onPress={onToggleWishlist}
                     hitSlop={10}
-                    accessibilityLabel={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+                    accessibilityLabel={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
                 >
-                    <Ionicons name={saved ? 'heart' : 'heart-outline'} size={20} color={saved ? colors.error : colors.text} />
+                    <Ionicons name={inWishlist ? 'heart' : 'heart-outline'} size={20} color={inWishlist ? colors.error : colors.text} />
                 </Pressable>
             </View>
         </View>
