@@ -3,6 +3,7 @@ import { View, Text, FlatList, Pressable, useWindowDimensions, StyleSheet } from
 import { router } from 'expo-router';
 import  {getFeatureProducts}  from '@/api/product';
 import ProductCard from './productCard';
+import ProductCardShimmer from '@/components/shimmer-comonenets/productCard';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 
@@ -45,8 +46,8 @@ export default function FeatureSection({ refreshKey, onRefreshComplete }) {
 
       {loading ? (
         <View style={styles.skeletonRow}>
-          <View style={[styles.skeleton, { width: cardWidth }]} />
-          <View style={[styles.skeleton, { width: cardWidth }]} />
+          <ProductCardShimmer width={cardWidth} />
+          <ProductCardShimmer width={cardWidth} />
         </View>
       ) : products.length === 0 ? (
         <Text style={styles.empty}>No featured products yet</Text>
@@ -106,10 +107,6 @@ function createStyles(colors) {
       flexDirection: 'row',
       gap: 14,
       paddingHorizontal: 16,
-    },
-    skeleton: {
-      height: 210,
-      backgroundColor: colors.bgMuted,
     },
     empty: {
       paddingHorizontal: 16,

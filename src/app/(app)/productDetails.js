@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
     Alert,
     FlatList,
     Image as RNImage,
@@ -20,6 +19,7 @@ import { addToCart } from '@/api/cart';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
 import { addToWishlist, checkProductInWishlist, removeFromWishlist } from '@/api/wishlist';
+import ProductDetailsShimmer from '@/components/shimmer-comonenets/productDetails';
 
 
 function one(value) {
@@ -244,8 +244,8 @@ export default function ProductDetails() {
 
     if (loading) {
         return (
-            <View style={[styles.center, { backgroundColor: colors.bg }]}>
-                <ActivityIndicator size="large" color={colors.primary} />
+            <View style={[styles.container, { backgroundColor: colors.bg }]}>
+                <ProductDetailsShimmer />
             </View>
         );
     }
@@ -466,7 +466,6 @@ export default function ProductDetails() {
 const styles = StyleSheet.create({
     container: { flex: 1 },
     content: { paddingBottom: 32 },
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     carousel: { width: '100%' },
     fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     iconBtn: {

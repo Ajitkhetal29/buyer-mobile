@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { getSubcategories } from '../../api/category';
 import { getFeatureProducts, getProducts } from '../../api/product';
 import ProductCard from '../../components/productCard';
+import ProductCardShimmer from '@/components/shimmer-comonenets/productCard';
 import ScreenHeading from '../../components/screenHeading';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
@@ -43,7 +44,7 @@ export default function Products() {
       if (active) setSubcategories(data.success ? data.subcategories || [] : []);
     });
     return () => {
-      active = false;
+      active = false; 
     };
   }, [showFilters, categoryId]);
 
@@ -117,7 +118,7 @@ export default function Products() {
         ListEmptyComponent={loading ? (
           <View style={styles.skeletonGrid}>
             {Array.from({ length: 4 }, (_, index) => (
-              <View key={index} style={[styles.skeleton, { width: cardWidth }]} />
+              <ProductCardShimmer key={index} width={cardWidth} />
             ))}
           </View>
         ) : (
@@ -152,8 +153,7 @@ function createStyles(colors) {
     chipTextActive: { color: colors.primaryText },
     list: { flexGrow: 1, paddingHorizontal: 16, paddingBottom: 24, gap: 18 },
     row: { gap: GAP },
-    skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: 16 },
-    skeleton: { height: 210, backgroundColor: colors.bgMuted },
+    skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18 },
     emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 },
     empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
     emptyImage: { width: 120, height: 120, marginBottom: 16, resizeMode: 'contain' },

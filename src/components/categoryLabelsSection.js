@@ -5,6 +5,7 @@ import getCategories from '../api/category';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 import { Ionicons } from '@expo/vector-icons';
+import CategoryRowShimmer from '@/components/shimmer-comonenets/categoryRow';
 
 
 
@@ -129,11 +130,7 @@ export default function CategoryLabelsSection({ refreshKey, onRefreshComplete })
       </View>
 
       {loading ? (
-        <View style={styles.skeletonRow}>
-          <View style={styles.skeleton} />
-          <View style={styles.skeleton} />
-          <View style={[styles.skeleton, styles.skeletonShort]} />
-        </View>
+        <CategoryRowShimmer />
       ) : categories.length === 0 ? (
         <Text style={styles.empty}>No categories yet</Text>
       ) : (
@@ -212,19 +209,6 @@ function createStyles(colors) {
       letterSpacing: 0.8,
       textTransform: 'uppercase',
       color: colors.text,
-    },
-    skeletonRow: {
-      flexDirection: 'row',
-      gap: 8,
-      paddingHorizontal: 16,
-    },
-    skeleton: {
-      width: 96,
-      height: 36,
-      backgroundColor: colors.bgMuted,
-    },
-    skeletonShort: {
-      width: 72,
     },
     empty: {
       paddingHorizontal: 16,
