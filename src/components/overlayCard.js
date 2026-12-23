@@ -80,7 +80,16 @@ const ICONS = [
 
 function iconFor(title) {
   const value = String(title || '').toLowerCase();
-  const match = ICONS.find(([word]) => value.includes(word));
+  const words = value.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
+  // Match complete words first so short keywords such as "car" do not match
+  // inside longer words such as "care".
+  const exactMatch = ICONS.find(([word]) => words.includes(word));
+  if (exactMatch) return exactMatch[1];
+
+  // Keep compound-name matching for cases such as "haircare", "skincare",
+  // and "headphones", while ignoring very short keywords.
+  const match = ICONS.find(([word]) => word.length >= 4 && value.includes(word));
   return match ? match[1] : 'grid-outline';
 }
 
