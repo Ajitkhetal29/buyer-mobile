@@ -59,6 +59,7 @@ export default function Categories() {
           renderItem={({ item }) => (
             <OverlayCard
               title={item.name}
+              icon={item.icon}
               width={cardWidth}
               height={cardHeight}
               onPress={() =>
