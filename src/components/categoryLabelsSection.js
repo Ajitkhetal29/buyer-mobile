@@ -5,6 +5,7 @@ import getCategories from '../api/category';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 import CategoryRowShimmer from '@/components/shimmer-comonenets/categoryRow';
+import { Ionicons } from '@expo/vector-icons';
 
 
 
@@ -41,7 +42,7 @@ export default function CategoryLabelsSection({ refreshKey, onRefreshComplete })
     <View style={styles.section}>
       <View style={styles.header}>
         <Text style={styles.title}>Categories</Text>
-        <Pressable hitSlop={8} onPress={() => router.push('/categories')}>
+        <Pressable hitSlop={8} onPress={() => router.push('/category')}>
           <Text style={styles.seeAll}>See all</Text>
         </Pressable>
       </View>
@@ -62,13 +63,9 @@ export default function CategoryLabelsSection({ refreshKey, onRefreshComplete })
           renderItem={({ item }) => (
             <Pressable
               style={styles.chip}
-              onPress={() =>
-                router.push({
-                  pathname: '/subcategories',
-                  params: { categoryId: String(item._id), name: item.name },
-                })
-              }
+              onPress={() => router.push('/category')}
             >
+              <Ionicons name={item.icon} size={16} color={colors.text} />
               <Text style={styles.chipText}>{item.name}</Text>
             </Pressable>
           )}
@@ -113,6 +110,9 @@ function createStyles(colors) {
       width: 8,
     },
     chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
       borderWidth: 1,
       borderColor: colors.borderMuted,
       backgroundColor: colors.surface,

@@ -10,6 +10,8 @@ import {
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
 import { useThemeStore } from '../state/theme';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
 
 // Keep the native splash visible until fonts + React splash are ready
 SplashScreen.preventAutoHideAsync();
@@ -34,7 +36,8 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+    
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
@@ -42,6 +45,6 @@ export default function RootLayout() {
         <Stack.Screen name="auth" />
         <Stack.Screen name="(app)" />
       </Stack>
-    </>
+    </GestureHandlerRootView>
   );
 }

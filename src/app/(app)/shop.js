@@ -1,11 +1,29 @@
-import { View, Text } from 'react-native';
-import styles from './home.style';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { useMemo } from 'react';
+import { useThemeStore } from '@/state/theme';
+import { fonts } from '@/theme/typography';
+import SearchBarComponent from '@/components/searchBar';
 
 export default function Shop() {
+  const colors = useThemeStore((s) => s.colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Shop</Text>
-      <Text style={styles.subtitle}>Shop for your favorite products</Text>
+     {/* search bar */}
+     <SearchBarComponent />
     </View>
   );
 }
+
+function createStyles(colors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+
+    // 
+  
+  });
+}
+

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { getSubcategories } from '../../api/category';
@@ -8,6 +8,12 @@ import ProductCardShimmer from '@/components/shimmer-comonenets/productCard';
 import ScreenHeading from '../../components/screenHeading';
 import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
+import { Ionicons } from '@expo/vector-icons';
+import {
+  Gesture,
+  GestureDetector,
+  Directions,
+} from 'react-native-gesture-handler';
 const GAP = 14;
 
 function one(value) {
@@ -81,8 +87,68 @@ export default function Products() {
     }
   };
 
+
+  const chips = ['', ...subcategories.map((item) => String(item._id))];
+  const index = chips.indexOf(String(subcategoryId || ''));
+  const chipListRef = useRef(null);
+  const chipX = useRef([]);
+
+  const scrollChipIntoView = (chipIndex) => {
+    const x = chipX.current[chipIndex];
+    if (x == null) return;
+    chipListRef.current?.scrollTo({ x: Math.max(0, x - 16), animated: true });
+  };
+
+  useEffect(() => {
+    scrollChipIntoView(index);
+  }, [index]);
+
+  const handleSwipeLeft = () => {
+    if (index >= 0 && index < chips.length - 1) setSubcategoryId(chips[index + 1]);
+  };
+
+  const handleSwipeRight = () => {
+    if (index > 0) setSubcategoryId(chips[index - 1]);
+  };
+
+  const flingLeft = Gesture.Fling().direction(Directions.LEFT).runOnJS(true).onEnd(handleSwipeLeft);
+  const flingRight = Gesture.Fling().direction(Directions.RIGHT).runOnJS(true).onEnd(handleSwipeRight);
+
+  const rememberChip = (chipIndex) => (event) => {
+    chipX.current[chipIndex] = event.nativeEvent.layout.x;
+    if (chipIndex === index) scrollChipIntoView(chipIndex);
+  };
+
   return (
     <View style={styles.screen}>
+      <ScreenHeading title={title} />
+      {showFilters && (
+        <ScrollView
+          ref={chipListRef}
+          horizontal
+          style={styles.filterScroll}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filters}
+        >
+          <View onLayout={rememberChip(0)}>
+            <FilterChip label="All" active={!subcategoryId} onPress={() => setSubcategoryId('')} styles={styles} colors={colors} />
+          </View>
+          {subcategories.map((item, chipIndex) => (
+            <View key={String(item._id)} onLayout={rememberChip(chipIndex + 1)}>
+              <FilterChip
+                icon={item.icon}
+                label={item.name}
+                active={String(item._id) === String(subcategoryId)}
+                onPress={() => setSubcategoryId(String(item._id))}
+                styles={styles}
+                colors={colors}
+              />
+            </View>
+          ))}
+        </ScrollView>
+      )}
+      <GestureDetector gesture={Gesture.Simultaneous(flingLeft, flingRight)}>
+      <View style={styles.listWrap}>
       <FlatList
         data={loading ? [] : products}
         keyExtractor={(item) => String(item._id)}
@@ -91,30 +157,6 @@ export default function Products() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListHeaderComponent={(
-          <View>
-            <ScreenHeading title={title} />
-            {showFilters && (
-              <ScrollView
-                horizontal
-                style={styles.filterScroll}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.filters}
-              >
-                <FilterChip label="All" active={!subcategoryId} onPress={() => setSubcategoryId('')} styles={styles} />
-                {subcategories.map((item) => (
-                  <FilterChip
-                    key={String(item._id)}
-                    label={item.name}
-                    active={String(item._id) === String(subcategoryId)}
-                    onPress={() => setSubcategoryId(String(item._id))}
-                    styles={styles}
-                  />
-                ))}
-              </ScrollView>
-            )}
-          </View>
-        )}
         ListEmptyComponent={loading ? (
           <View style={styles.skeletonGrid}>
             {Array.from({ length: 4 }, (_, index) => (
@@ -130,32 +172,39 @@ export default function Products() {
         )}
         renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
       />
+      </View>
+      </GestureDetector>
     </View>
   );
 }
 
-function FilterChip({ label, active, onPress, styles }) {
+function FilterChip({ label, icon, active, onPress, styles, colors }) {
+  const contentColor = active ? colors.primaryText : colors.text;
   return (
     <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      <View style={styles.chipLabel}>
+        {icon ? <Ionicons name={icon} size={16} color={contentColor} /> : null}
+        <Text style={[styles.chipText, { color: contentColor }]}>{label}</Text>
+      </View>
     </Pressable>
   );
 }
 
 function createStyles(colors) {
   return StyleSheet.create({
-    screen: { flexGrow: 1, backgroundColor: colors.bg },
+    screen: { flex: 1, backgroundColor: colors.bg },
+    listWrap: { flex: 1 },
     filterScroll: { flexGrow: 0, flexShrink: 0, height: 48 },
     filters: { alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
     chip: { height: 34, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: colors.borderMuted, backgroundColor: colors.surface, borderRadius: 17 },
-    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.bg  },
     chipText: { fontFamily: fonts.medium, fontSize: 12, letterSpacing: 0.4, color: colors.text },
-    chipTextActive: { color: colors.primaryText },
     list: { flexGrow: 1, paddingHorizontal: 16, paddingBottom: 24, gap: 18 },
     row: { gap: GAP },
     skeletonGrid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 18 },
     emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 },
     empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
     emptyImage: { width: 120, height: 120, marginBottom: 16, resizeMode: 'contain' },
+    chipLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   });
 }
