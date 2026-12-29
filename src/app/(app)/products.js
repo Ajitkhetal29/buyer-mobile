@@ -15,6 +15,7 @@ import {
   Directions,
 } from 'react-native-gesture-handler';
 const GAP = 14;
+import FilterDrawer from '../../components/filterDrawer';
 
 function one(value) {
   return Array.isArray(value) ? value[0] : value || '';
@@ -38,6 +39,7 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
   useEffect(() => {
     setSubcategoryId(initialSubcategoryId);
@@ -50,7 +52,7 @@ export default function Products() {
       if (active) setSubcategories(data.success ? data.subcategories || [] : []);
     });
     return () => {
-      active = false; 
+      active = false;
     };
   }, [showFilters, categoryId]);
 
@@ -96,7 +98,7 @@ export default function Products() {
   const scrollChipIntoView = (chipIndex) => {
     const x = chipX.current[chipIndex];
     if (x == null) return;
-    chipListRef.current?.scrollTo({ x: Math.max(0, x - 16), animated: true });
+    chipListRef.current?.scrollTo({ x: Math.max(0, x), animated: true });
   };
 
   useEffect(() => {
@@ -123,6 +125,10 @@ export default function Products() {
     <View style={styles.screen}>
       <ScreenHeading title={title} />
       {showFilters && (
+        <View style={styles.filterRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open filters" onPress={() => setFilterDrawerOpen(true)} style={[styles.chip, styles.filterButton]}>
+          <Ionicons name="filter" size={18} color={colors.text} />
+        </Pressable>
         <ScrollView
           ref={chipListRef}
           horizontal
@@ -146,34 +152,45 @@ export default function Products() {
             </View>
           ))}
         </ScrollView>
+        </View>
       )}
       <GestureDetector gesture={Gesture.Simultaneous(flingLeft, flingRight)}>
-      <View style={styles.listWrap}>
-      <FlatList
-        data={loading ? [] : products}
-        keyExtractor={(item) => String(item._id)}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={loading ? (
-          <View style={styles.skeletonGrid}>
-            {Array.from({ length: 4 }, (_, index) => (
-              <ProductCardShimmer key={index} width={cardWidth} />
-            ))}
-          </View>
-        ) : (
-          <View style={styles.emptyState}>
-            {/* img to show atcenter and above text */}
-            <Image source={require('../../../assets/images/Search engines-amico.png')} style={styles.emptyImage} />
-            <Text style={styles.empty}>No matching products found</Text>
-          </View>
-        )}
-        renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
-      />
-      </View>
+        <View style={styles.listWrap}>
+          <FlatList
+            data={loading ? [] : products}
+            keyExtractor={(item) => String(item._id)}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            ListEmptyComponent={loading ? (
+              <View style={styles.skeletonGrid}>
+                {Array.from({ length: 4 }, (_, index) => (
+                  <ProductCardShimmer key={index} width={cardWidth} />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.emptyState}>
+                {/* img to show atcenter and above text */}
+                <Image source={require('../../../assets/images/Search engines-amico.png')} style={styles.emptyImage} />
+                <Text style={styles.empty}>No matching products found</Text>
+              </View>
+            )}
+            renderItem={({ item }) => <ProductCard product={item} width={cardWidth} />}
+          />
+        </View>
       </GestureDetector>
+      {filterDrawerOpen && (
+        <View style={styles.filterOverlay}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close filters" onPress={() => setFilterDrawerOpen(false)} style={styles.filterOverlayClose}>
+            <Ionicons name="chevron-down" size={22} color={colors.text} />
+          </Pressable>
+          <View style={styles.filterDrawer}>
+            <FilterDrawer />
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -194,10 +211,12 @@ function createStyles(colors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.bg },
     listWrap: { flex: 1 },
-    filterScroll: { flexGrow: 0, flexShrink: 0, height: 48 },
-    filters: { alignItems: 'center', paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
+    filterRow: { flexDirection: 'row', alignItems: 'center', height: 48, paddingLeft: 16, paddingBottom: 14, gap: 8 },
+    filterButton: { width: 34, paddingHorizontal: 0, alignItems: 'center' },
+    filterScroll: { flex: 1, height: 34 },
+    filters: { alignItems: 'center', paddingRight: 16, gap: 8 },
     chip: { height: 34, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: colors.borderMuted, backgroundColor: colors.surface, borderRadius: 17 },
-    chipActive: { backgroundColor: colors.primary, borderColor: colors.bg  },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.bg },
     chipText: { fontFamily: fonts.medium, fontSize: 12, letterSpacing: 0.4, color: colors.text },
     list: { flexGrow: 1, paddingHorizontal: 16, paddingBottom: 24, gap: 18 },
     row: { gap: GAP },
@@ -206,5 +225,8 @@ function createStyles(colors) {
     empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
     emptyImage: { width: 120, height: 120, marginBottom: 16, resizeMode: 'contain' },
     chipLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    filterOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1000 },
+    filterDrawer: { height: '70%', backgroundColor: colors.bg },
+    filterOverlayClose: { alignSelf: 'center', marginBottom: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.borderMuted, justifyContent: 'center', alignItems: 'center' },
   });
 }

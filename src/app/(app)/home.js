@@ -33,7 +33,7 @@ export default function Home() {
       nestedScrollEnabled
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      <SearchBarComponent />
+      <SearchBarComponent placeholder="Search products, brands and more" />
       <HeroComponent />
       <FeatureSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />
       <CategoryLabelsSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />

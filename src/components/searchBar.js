@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useThemeStore } from '../state/theme';
 import { fonts } from '../theme/typography';
 
-export default function SearchBar() {
+export default function SearchBar({placeholder}) {
   const colors = useThemeStore((state) => state.colors);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -17,7 +17,7 @@ export default function SearchBar() {
       style={styles.container}
     >
       <Ionicons name="search-outline" size={20} color={colors.textMuted} />
-      <Text style={styles.placeholder}>Search products, brands and more</Text>
+      <Text style={styles.placeholder}>{placeholder}</Text>
     </Pressable>
   );
 }

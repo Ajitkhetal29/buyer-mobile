@@ -46,7 +46,7 @@ export default function Category() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <SearchBarComponent />
+      <SearchBarComponent placeholder="Search categories" />
       {loading ? (
         <View style={styles.loading}>
           <View style={[styles.loadingTitle, { backgroundColor: colors.bgMuted }]} />
