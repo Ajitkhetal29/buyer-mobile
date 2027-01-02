@@ -36,12 +36,45 @@ export const getFeatureProducts = async (limit = 10) => {
     }
 }
 
-export const getProducts = async ({ categoryId, subcategoryId, limit = 20 } = {}) => {
+export const getNewArrivalProducts = async (limit = 8) => {
+    try {
+        const response = await fetch(`${API_ENDPOINTS.GET_NEW_ARRIVALS}?limit=${limit}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        const data = await response.json();
+        if (!data.success) {
+            return { success: false, message: data.message };
+        }
+        return { success: true, products: (data.products || []).map(asCard) };
+    } catch (error) {
+        console.error('Get new arrival products error:', error);
+        return { success: false, message: 'Internal server error' };
+    }
+};
+
+export const getProducts = async ({
+    categoryId,
+    subcategoryId,
+    page,
+    limit = 20,
+    sort,
+    minPrice,
+    maxPrice,
+    vendorIds,
+} = {}) => {
     try {
         const params = new URLSearchParams({ limit: String(limit) });
         if (categoryId) params.set('categoryId', categoryId);
         if (subcategoryId) params.set('subcategoryId', subcategoryId);
-
+        if (page) params.set('page', page);
+        if (sort) params.set('sort', sort);
+        if (minPrice != null) params.set('minPrice', String(minPrice));
+        if (maxPrice != null) params.set('maxPrice', String(maxPrice));
+        if (vendorIds?.length) params.set('vendorIds', vendorIds.join(','));
         const response = await fetch(`${API_ENDPOINTS.GET_PRODUCTS}?${params}`, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' },
@@ -51,7 +84,11 @@ export const getProducts = async ({ categoryId, subcategoryId, limit = 20 } = {}
         if (!data.success) {
             return { success: false, message: data.message };
         }
-        return { success: true, products: (data.products || []).map(asCard) };
+        return {
+            success: true,
+            products: (data.products || []).map(asCard),
+            hasMore: Boolean(data.hasMore),
+        };
     } catch (error) {
         console.error('Get products error:', error);
         return { success: false, message: 'Internal server error' };
@@ -98,6 +135,29 @@ export const getProductVariants = async ({ productId }) => {
         return { success: true, variants: data.variants || [] };
     } catch (error) {
         console.error('Get product variants error:', error);
+        return { success: false, message: 'Internal server error' };
+    }
+};
+
+
+export const getBrands = async ({ categoryId, subcategoryId } = {}) => {
+    try {
+        const params = new URLSearchParams();
+        if (categoryId) params.set('categoryId', categoryId);
+        if (subcategoryId) params.set('subcategoryId', subcategoryId);
+
+        const response = await fetch(`${API_ENDPOINTS.GET_BRANDS}?${params}`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+        if (!data.success) {
+            return { success: false, message: data.message };
+        }
+        return { success: true, brands: data.brands || [] };
+    } catch (error) {
+        console.error('Get brands error:', error);
         return { success: false, message: 'Internal server error' };
     }
 };

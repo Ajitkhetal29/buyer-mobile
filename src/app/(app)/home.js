@@ -4,7 +4,11 @@ import createHomeStyles from './home.style';
 import { useThemeStore } from '../../state/theme';
 import HeroComponent from '../../components/heroComponenet';
 import FeatureSection from '../../components/featureSection';
+import PromoBanner from '../../components/promoBanner';
 import CategoryLabelsSection from '../../components/categoryLabelsSection';
+import NewArrivalsSection from '../../components/newArrivalsSection';
+import ShopByPriceSection from '../../components/shopByPriceSection';
+import WishlistHomeSection from '../../components/wishlistHomeSection';
 import SearchBarComponent from '../../components/searchBar';
 
 export default function Home() {
@@ -22,7 +26,7 @@ export default function Home() {
 
   const onSectionRefreshed = useCallback(() => {
     refreshedSections.current += 1;
-    if (refreshedSections.current === 2) setRefreshing(false);
+    if (refreshedSections.current === 4) setRefreshing(false);
   }, []);
 
   return (
@@ -36,7 +40,11 @@ export default function Home() {
       <SearchBarComponent placeholder="Search products, brands and more" />
       <HeroComponent />
       <FeatureSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />
+      <PromoBanner />
       <CategoryLabelsSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />
+      <NewArrivalsSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />
+      <ShopByPriceSection />
+      <WishlistHomeSection refreshKey={refreshKey} onRefreshComplete={onSectionRefreshed} />
     </ScrollView>
   );
 }

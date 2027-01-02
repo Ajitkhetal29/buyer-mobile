@@ -20,7 +20,7 @@ import { useThemeStore } from '../../state/theme';
 import { fonts } from '../../theme/typography';
 import { addToWishlist, checkProductInWishlist, removeFromWishlist } from '@/api/wishlist';
 import ProductDetailsShimmer from '@/components/shimmer-comonenets/productDetails';
-
+import ImageModal from '../../components/ImageModal';
 
 function one(value) {
     return Array.isArray(value) ? value[0] : value || '';
@@ -111,6 +111,7 @@ export default function ProductDetails() {
     const [adding, setAdding] = useState(false);
     const [updatingWishlist, setUpdatingWishlist] = useState(false);
     const [inWishlist, setInWishlist] = useState(false);
+    const [showImageModal, setShowImageModal] = useState(false);
 
     useEffect(() => {
         if (!productId) {
@@ -316,6 +317,10 @@ export default function ProductDetails() {
                             ))}
                         </View>
                     )}
+
+                    <View style={[styles.viewMode, { backgroundColor: colors.primary }]}>
+                        <Ionicons name="eye-outline" size={20} color={colors.primaryText} onPress={() => setShowImageModal(true)} />
+                    </View>
                 </View>
 
                 <View style={styles.productDetails}>
@@ -441,24 +446,30 @@ export default function ProductDetails() {
                 </View>
             </ScrollView>
 
-            <View style={[styles.topRow, { paddingTop: insets.top + 10 }]}>
+            <View pointerEvents="box-none" style={[styles.topRow, { paddingTop: insets.top + 10 }]}>
                 <Pressable
-                    style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
+                    style={[styles.iconBtn, { backgroundColor: colors.primary, borderColor: colors.primary }]}
                     onPress={() => router.back()}
                     hitSlop={10}
                     accessibilityLabel="Go back"
                 >
-                    <Ionicons name="arrow-back" size={20} color={colors.text} />
+                    <Ionicons name="arrow-back" size={20} color={colors.primaryText} />
                 </Pressable>
                 <Pressable
-                    style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.borderSoft }]}
+                    style={[styles.iconBtn, { backgroundColor: colors.primary, borderColor: colors.primary }]}
                     onPress={onToggleWishlist}
                     hitSlop={10}
                     accessibilityLabel={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
                 >
-                    <Ionicons name={inWishlist ? 'heart' : 'heart-outline'} size={20} color={inWishlist ? colors.error : colors.text} />
+                    <Ionicons name={inWishlist ? 'heart' : 'heart-outline'} size={20} color={inWishlist ? colors.error : colors.primaryText} />
                 </Pressable>
             </View>
+
+
+            {/* Image Modal */}
+            {showImageModal && (
+                <ImageModal isVisible={showImageModal} onClose={() => setShowImageModal(false)} images={images} />
+            )}
         </View>
     );
 }
@@ -466,7 +477,7 @@ export default function ProductDetails() {
 const styles = StyleSheet.create({
     container: { flex: 1 },
     content: { paddingBottom: 32 },
-    carousel: { width: '100%' },
+    carousel: { width: '100%', position: 'relative', overflow: 'hidden' },
     fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     iconBtn: {
         width: 38,
@@ -526,4 +537,14 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     cartBtnText: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 0.4, textTransform: 'uppercase' },
+    viewMode: {
+        position: 'absolute',
+        right: '5%',
+        bottom: '5%',
+        zIndex: 2,
+        padding: 5,
+        borderRadius: 5,
+
+    },
+    viewModeText: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 0.4, textTransform: 'uppercase' },
 });

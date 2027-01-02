@@ -65,8 +65,8 @@ export default function CategoryLabelsSection({ refreshKey, onRefreshComplete })
               style={styles.chip}
               onPress={() => router.push('/category')}
             >
-              <Ionicons name={item.icon} size={16} color={colors.text} />
-              <Text style={styles.chipText}>{item.name}</Text>
+              <Ionicons name={item.icon} size={22} color={colors.text} />
+              <Text style={styles.chipText} numberOfLines={2}>{item.name}</Text>
             </Pressable>
           )}
         />
@@ -110,20 +110,22 @@ function createStyles(colors) {
       width: 8,
     },
     chip: {
-      flexDirection: 'row',
+      width: 84,
       alignItems: 'center',
+      justifyContent: 'center',
       gap: 8,
       borderWidth: 1,
       borderColor: colors.borderMuted,
       backgroundColor: colors.surface,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      paddingHorizontal: 8,
+      paddingVertical: 12,
     },
     chipText: {
       fontFamily: fonts.medium,
-      fontSize: 12,
-      letterSpacing: 0.8,
+      fontSize: 11,
+      letterSpacing: 0.6,
       textTransform: 'uppercase',
+      textAlign: 'center',
       color: colors.text,
     },
     empty: {

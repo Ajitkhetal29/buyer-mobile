@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { useThemeStore } from '@/state/theme';
 
-const WIDTHS = [96, 120, 72, 88];
+const WIDTHS = [84, 84, 84, 84];
 
 export default function CategoryRowShimmer() {
   const colors = useThemeStore((state) => state.colors);
@@ -23,8 +23,8 @@ export default function CategoryRowShimmer() {
 
   return (
     <View style={styles.row}>
-      {WIDTHS.map((width) => (
-        <Animated.View key={width} style={[styles.chip, block, { width }]} />
+      {WIDTHS.map((width, index) => (
+        <Animated.View key={index} style={[styles.chip, block, { width }]} />
       ))}
     </View>
   );
@@ -32,5 +32,5 @@ export default function CategoryRowShimmer() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
-  chip: { height: 36, borderRadius: 4 },
+  chip: { height: 76, borderRadius: 4 },
 });

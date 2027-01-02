@@ -1,6 +1,7 @@
 import { API_URL } from '../constants/constant';
 
-export const API_ENDPOINTS = {
+export const 
+API_ENDPOINTS = {
   /* AUTH */
   LOGIN: `${API_URL}/auth/buyer/login`,
   REGISTER: `${API_URL}/auth/buyer/register`,
@@ -10,9 +11,11 @@ export const API_ENDPOINTS = {
 
   // product 
   GET_FEATURED_PRODUCTS: `${API_URL}/product/featured`,
+  GET_NEW_ARRIVALS: `${API_URL}/product/new-arrivals`,
   GET_PRODUCTS: `${API_URL}/product/list`,
   GET_PRODUCT_BY_ID: `${API_URL}/product/:id`,
   GET_PRODUCT_VARIANTS: `${API_URL}/product/variants/product/:productId`,
+  GET_BRANDS: `${API_URL}/product/brands`,
 
   // cart
   GET_CART: `${API_URL}/cart`,

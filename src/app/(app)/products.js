@@ -13,11 +13,12 @@ import {
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { getSubcategories } from "../../api/category";
-import { getFeatureProducts, getProducts } from "../../api/product";
+import { getFeatureProducts, getNewArrivalProducts, getProducts } from "../../api/product";
 import ProductCard from "../../components/productCard";
 import ProductCardShimmer from "@/components/shimmer-comonenets/productCard";
 import ScreenHeading from "../../components/screenHeading";
 import { useThemeStore } from "../../state/theme";
+import { useUiStore } from "../../state/ui";
 import { fonts } from "../../theme/typography";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -26,7 +27,10 @@ import {
   Directions,
 } from "react-native-gesture-handler";
 const GAP = 14;
-import FilterDrawer from "../../components/filterDrawer";
+import FilterDrawer, {
+  countAppliedFilters,
+  filtersToQuery,
+} from "../../components/filterDrawer";
 
 function one(value) {
   return Array.isArray(value) ? value[0] : value || "";
@@ -37,11 +41,19 @@ export default function Products() {
   const source = one(params.source);
   const categoryId = one(params.categoryId);
   const initialSubcategoryId = one(params.subcategoryId);
+  const minPrice = one(params.minPrice);
+  const maxPrice = one(params.maxPrice);
   const title =
-    one(params.title) || (source === "featured" ? "Featured" : "Products");
-  const showFilters = source !== "featured";
+    one(params.title) ||
+    (source === "featured"
+      ? "Featured"
+      : source === "arrivals"
+        ? "New arrivals"
+        : "Products");
+  const showFilters = source !== "featured" && source !== "arrivals";
 
   const colors = useThemeStore((s) => s.colors);
+  const setHideFooter = useUiStore((s) => s.setHideFooter);
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { width } = useWindowDimensions();
   const cardWidth = Math.floor((width - 32 - GAP) / 2);
@@ -52,10 +64,24 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState({});
+  const [brands, setBrands] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const filterCount = countAppliedFilters(appliedFilters);
+  const filterQuery = useMemo(
+    () => filtersToQuery(appliedFilters, brands),
+    [appliedFilters, brands],
+  );
 
   useEffect(() => {
     setSubcategoryId(initialSubcategoryId);
   }, [initialSubcategoryId]);
+
+  useEffect(() => {
+    setHideFooter(filterDrawerOpen);
+    return () => setHideFooter(false);
+  }, [filterDrawerOpen, setHideFooter]);
 
   useEffect(() => {
     if (!showFilters || !categoryId) return undefined;
@@ -69,19 +95,47 @@ export default function Products() {
     };
   }, [showFilters, categoryId]);
 
-  const loadProducts = useCallback(async () => {
+  const loadingMore = useRef(false);
+  const skipBrandReset = useRef(true);
+
+  useEffect(() => {
+    if (skipBrandReset.current) {
+      skipBrandReset.current = false;
+      return;
+    }
+    setAppliedFilters((prev) => ({ ...prev, Brand: [] }));
+  }, [categoryId, subcategoryId]);
+
+  const loadProducts = useCallback(async (pageNum = 1) => {
     const data =
       source === "featured"
         ? getFeatureProducts(20)
-        : getProducts({ categoryId, subcategoryId, limit: 20 });
+        : source === "arrivals"
+          ? getNewArrivalProducts(20)
+          : getProducts({
+              categoryId,
+              subcategoryId,
+              limit: 20,
+              page: pageNum,
+              ...(minPrice ? { minPrice } : {}),
+              ...(maxPrice ? { maxPrice } : {}),
+              ...filterQuery,
+            });
     const result = await data;
+    setHasMore(
+      source === "featured" || source === "arrivals"
+        ? false
+        : Boolean(result.hasMore),
+    );
     return result.success ? result.products || [] : [];
-  }, [source, categoryId, subcategoryId]);
+  }, [source, categoryId, subcategoryId, filterQuery, minPrice, maxPrice]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    loadProducts()
+    setPage(1);
+    setHasMore(true);
+    loadProducts(1)
       .then((items) => {
         if (active) setProducts(items);
       })
@@ -97,10 +151,21 @@ export default function Products() {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      setProducts(await loadProducts());
+      setPage(1);
+      setProducts(await loadProducts(1));
     } finally {
       setRefreshing(false);
     }
+  };
+
+  const loadMore = async () => {
+    if (!hasMore || loading || loadingMore.current) return;
+    loadingMore.current = true;
+    const nextPage = page + 1;
+    setPage(nextPage);
+    const items = await loadProducts(nextPage);
+    setProducts((prev) => [...prev, ...items]);
+    loadingMore.current = false;
   };
 
   const chips = ["", ...subcategories.map((item) => String(item._id))];
@@ -150,9 +215,21 @@ export default function Products() {
             accessibilityRole="button"
             accessibilityLabel="Open filters"
             onPress={() => setFilterDrawerOpen(true)}
-            style={[styles.chip, styles.filterButton]}
+            style={[
+              styles.chip,
+              styles.filterButton,
+              filterCount > 0 && styles.chipActive,
+              filterCount > 0 && styles.filterButtonActive,
+            ]}
           >
-            <Ionicons name="filter" size={18} color={colors.text} />
+            <Ionicons
+              name="filter"
+              size={18}
+              color={filterCount > 0 ? colors.primaryText : colors.text}
+            />
+            {filterCount > 0 ? (
+              <Text style={styles.filterButtonCount}>{filterCount}</Text>
+            ) : null}
           </Pressable>
           <ScrollView
             ref={chipListRef}
@@ -197,6 +274,8 @@ export default function Products() {
             columnWrapperStyle={styles.row}
             contentContainerStyle={styles.list}
             showsVerticalScrollIndicator={false}
+            onEndReachedThreshold={0.5}
+            onEndReached={loadMore}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
@@ -224,7 +303,12 @@ export default function Products() {
           />
         </View>
       </GestureDetector>
-      <Modal visible={filterDrawerOpen} animationType="slide" transparent>
+      <Modal
+        visible={filterDrawerOpen}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setFilterDrawerOpen(false)}
+      >
         <View style={styles.filterOverlay}>
           <Pressable
             accessibilityRole="button"
@@ -235,7 +319,18 @@ export default function Products() {
             <Ionicons name="chevron-down" size={22} color={colors.text} />
           </Pressable>
           <View style={styles.filterDrawer}>
-            <FilterDrawer />
+            <FilterDrawer
+              categoryId={categoryId}
+              subcategoryId={subcategoryId}
+              appliedFilters={appliedFilters}
+              visible={filterDrawerOpen}
+              onBrandsLoaded={setBrands}
+              onApply={(nextFilters, nextBrands) => {
+                setBrands(nextBrands || []);
+                setAppliedFilters({ ...nextFilters });
+                setFilterDrawerOpen(false);
+              }}
+            />
           </View>
         </View>
       </Modal>
@@ -270,7 +365,24 @@ function createStyles(colors) {
       paddingBottom: 14,
       gap: 8,
     },
-    filterButton: { width: 34, paddingHorizontal: 0, alignItems: "center" },
+    filterButton: {
+      width: 34,
+      paddingHorizontal: 0,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    filterButtonActive: {
+      width: undefined,
+      minWidth: 34,
+      paddingHorizontal: 8,
+      flexDirection: "row",
+      gap: 4,
+    },
+    filterButtonCount: {
+      fontFamily: fonts.bold,
+      fontSize: 11,
+      color: colors.primaryText,
+    },
     filterScroll: { flex: 1, height: 34 },
     filters: { alignItems: "center", paddingRight: 16, gap: 8 },
     chip: {
@@ -317,14 +429,9 @@ function createStyles(colors) {
     },
     chipLabel: { flexDirection: "row", alignItems: "center", gap: 8 },
     filterOverlay: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
+      flex: 1,
       justifyContent: "flex-end",
       backgroundColor: "rgba(0, 0, 0, 0.5)",
-      zIndex: 1000,
     },
     filterDrawer: { height: "70%", backgroundColor: colors.bg },
     filterOverlayClose: {
